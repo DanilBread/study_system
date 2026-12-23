@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-study-group
+      author: Tverdokhlebov Danil
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists: study_group
+      changes:
+        - createTable:
+            tableName: study_group
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  generationType: ALWAYS
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_study_group
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_study_group_name
+      rollback:
+        - dropTable:
+            tableName: study_group

@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-create-schedule
+      author: Tverdokhlebov Danil
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists: schedule
+      changes:
+        - createTable:
+            tableName: schedule
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  generationType: ALWAYS
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_schedule
+                    nullable: false
+              - column:
+                  name: group_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: course_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: teacher_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: starts_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ends_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_schedule_group
+            baseTableName: schedule
+            baseColumnNames: group_id
+            referencedTableName: study_group
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            constraintName: fk_schedule_course_teacher
+            baseTableName: schedule
+            baseColumnNames: course_id, teacher_id
+            referencedTableName: course
+            referencedColumnNames: id, teacher_id
+            onUpdate: CASCADE
+        - createIndex:
+            tableName: schedule
+            indexName: idx_schedule_course
+            columns:
+              - column:
+                  name: course_id
+      rollback:
+        - dropTable:
+            tableName: schedule

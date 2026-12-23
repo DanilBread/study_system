@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-extensions
+      author: Tverdokhlebov Danil
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS btree_gist
+      rollback: DROP EXTENSION IF EXISTS btree_gist

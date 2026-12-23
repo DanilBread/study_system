@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-student-group
+      author: Tverdokhlebov Danil
+      changes:
+        - createTable:
+            tableName: student_group
+            columns:
+              - column:
+                  name: student_id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_student_group
+                    nullable: false
+              - column:
+                  name: group_id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_student_group
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_student_group_student
+            baseTableName: student_group
+            baseColumnNames: student_id
+            referencedTableName: student
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_student_group_group
+            baseTableName: student_group
+            baseColumnNames: group_id
+            referencedTableName: study_group
+            referencedColumnNames: id
+            onDelete: RESTRICT
+        - createIndex:
+            tableName: student_group
+            indexName: idx_student_group_group
+            columns:
+              - column:
+                  name: group_id
+      rollback:
+        - dropTable:
+            tableName: student_group

@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-course
+      author: Tverdokhlebov Danil
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists: course
+      changes:
+        - createTable:
+            tableName: course
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  generationType: ALWAYS
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_course
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: TEXT
+              - column:
+                  name: teacher_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_course_teacher
+            baseTableName: course
+            baseColumnNames: teacher_id
+            referencedTableName: teacher
+            referencedColumnNames: id
+        - addUniqueConstraint:
+            tableName: course
+            columnNames: id, teacher_id
+            constraintName: uq_course_id_teacher
+        - createIndex:
+            tableName: course
+            indexName: idx_course_teacher
+            columns:
+              - column:
+                  name: teacher_id
+      rollback:
+        - dropTable:
+            tableName: course

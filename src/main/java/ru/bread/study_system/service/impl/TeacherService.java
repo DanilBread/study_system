@@ -1,5 +1,6 @@
 package ru.bread.study_system.service.impl;
 
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -29,7 +30,8 @@ public class TeacherService implements CrudService<Long, CreateTeacherRequest,
 
     @Override
     public TeacherResponse create(CreateTeacherRequest request) {
-        return null;
+        Teacher saved = teacherRepository.save(teacherMapper.toEntity(request));
+        return new TeacherResponse(teacherMapper.toDto(saved));
     }
 
     @Override
@@ -64,12 +66,24 @@ public class TeacherService implements CrudService<Long, CreateTeacherRequest,
     }
 
     @Override
+    @Transactional
     public TeacherResponse update(Long id, CreateTeacherRequest request) {
-        return null;
+        Teacher teacher = teacherRepository.findById(id)
+                .orElseThrow(() -> new TeacherIdNotFoundException(id));
+
+        teacher.setFirstName(request.firstname());
+        teacher.setLastName(request.lastName());
+
+        return new TeacherResponse(teacherMapper.toDto(teacher));
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
+        if (!teacherRepository.existsById(id)) {
+            throw new TeacherIdNotFoundException(id);
+        }
 
+        teacherRepository.deleteById(id);
     }
 }

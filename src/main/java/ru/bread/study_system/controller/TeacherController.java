@@ -3,10 +3,18 @@ package ru.bread.study_system.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import ru.bread.study_system.dto.request.CreateTeacherRequest;
-import ru.bread.study_system.dto.response.TeacherResponse;
-import ru.bread.study_system.dto.response.TeachersResponse;
+import ru.bread.study_system.dto.response.PageResponse;
+import ru.bread.study_system.dto.response.TeacherDto;
 import ru.bread.study_system.service.impl.TeacherService;
 import ru.bread.study_system.utils.AppConstants;
 
@@ -20,7 +28,7 @@ public class TeacherController {
     private final TeacherService teacherService;
 
     @GetMapping()
-    public ResponseEntity<TeachersResponse> getTeachers(
+    public ResponseEntity<PageResponse<TeacherDto>> getTeachers(
             @RequestParam(value = "pageNo", defaultValue = AppConstants.DEFAULT_PAGE_NUMBER,
                 required = false) int pageNo,
             @RequestParam(value = "pageSize", defaultValue = AppConstants.DEFAULT_PAGE_SIZE,
@@ -30,30 +38,30 @@ public class TeacherController {
             @RequestParam(value = "sortDir", defaultValue = AppConstants.DEFAULT_SORT_DIRECTION,
                 required = false) String sortDir
     ) {
-        TeachersResponse response = teacherService.getAll(pageNo, pageSize, sortBy, sortDir);
+        PageResponse<TeacherDto> response = teacherService.getAll(pageNo, pageSize, sortBy, sortDir);
         return ResponseEntity.status(200).body(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TeacherResponse> getTeacher(@PathVariable Long id) {
+    public ResponseEntity<TeacherDto> getTeacher(@PathVariable Long id) {
         return ResponseEntity.status(200).body(teacherService.getById(id));
     }
 
     @PostMapping("/save_teacher")
-    public ResponseEntity<TeacherResponse> save(@Valid @RequestBody CreateTeacherRequest request) {
-        TeacherResponse response = teacherService.create(request);
-        URI location = URI.create("/api/v1/teachers/" + response.teacherDto().id());
+    public ResponseEntity<TeacherDto> save(@Valid @RequestBody CreateTeacherRequest request) {
+        TeacherDto response = teacherService.create(request);
+        URI location = URI.create("/api/v1/teachers/" + response.id());
         return ResponseEntity.status(201).location(location).body(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TeacherResponse> update(@PathVariable Long id,
+    public ResponseEntity<TeacherDto> update(@PathVariable Long id,
                                                   @Valid @RequestBody CreateTeacherRequest request) {
         return ResponseEntity.status(200).body(teacherService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<TeachersResponse> delete(@PathVariable Long id) {
+    public ResponseEntity<TeacherDto> delete(@PathVariable Long id) {
         teacherService.delete(id);
         return ResponseEntity.status(204).build();
     }

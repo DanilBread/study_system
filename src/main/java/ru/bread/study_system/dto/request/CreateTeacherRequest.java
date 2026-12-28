@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Size;
 public record CreateTeacherRequest(
 
         @NotBlank(message = "Имя обязательно")
-        @Size(max = 100, message = "Имя не должно быть длинее 100 символов")
-        String firstname,
+        @Size(max = 100, message = "Имя не должно быть длиннее 100 символов")
+        String firstName,
 
         @NotBlank(message = "Фамилия обязательна")
-        @Size(max = 100, message = "Фамилия не должна быть длинее 100 символов")
+        @Size(max = 100, message = "Фамилия не должна быть длиннее 100 символов")
         String lastName
 ) {
 }

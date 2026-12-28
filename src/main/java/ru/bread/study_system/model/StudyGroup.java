@@ -27,4 +27,8 @@ public class StudyGroup extends BaseEntity {
     @Setter(AccessLevel.NONE)
     @ManyToMany(mappedBy = "groups")
     private Set<Student> students = new HashSet<>();
+
+    @Setter(AccessLevel.NONE)
+    @ManyToMany(mappedBy = "groups")
+    private Set<Course> courses = new HashSet<>();
 }

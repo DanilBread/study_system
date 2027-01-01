@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.bread.study_system.dto.request.CreateTeacherRequest;
 import ru.bread.study_system.dto.response.PageResponse;
 import ru.bread.study_system.dto.response.TeacherDto;
@@ -48,9 +49,12 @@ public class TeacherController {
     }
 
     @PostMapping("/save_teacher")
-    public ResponseEntity<TeacherDto> save(@Valid @RequestBody CreateTeacherRequest request) {
+    public ResponseEntity<TeacherDto> create(@Valid @RequestBody CreateTeacherRequest request) {
         TeacherDto response = teacherService.create(request);
-        URI location = URI.create("/api/v1/teachers/" + response.id());
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
         return ResponseEntity.status(201).location(location).body(response);
     }
 
@@ -61,7 +65,7 @@ public class TeacherController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<TeacherDto> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         teacherService.delete(id);
         return ResponseEntity.status(204).build();
     }

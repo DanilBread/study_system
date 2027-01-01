@@ -1,8 +1,8 @@
 package ru.bread.study_system.service.impl;
 
-import org.springframework.data.domain.PageRequest;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
 import ru.bread.study_system.dto.request.CreateStudyGroupRequest;
 import ru.bread.study_system.dto.response.PageResponse;
 import ru.bread.study_system.dto.response.StudyGroupDto;
@@ -11,7 +11,9 @@ import ru.bread.study_system.mapper.StudyGroupMapper;
 import ru.bread.study_system.model.StudyGroup;
 import ru.bread.study_system.repository.StudyGroupsRepository;
 import ru.bread.study_system.service.CrudService;
+import ru.bread.study_system.utils.PageableFactory;
 
+@Service
 public class StudyGroupService implements CrudService<Long, CreateStudyGroupRequest,
         CreateStudyGroupRequest, StudyGroupDto> {
 
@@ -37,13 +39,9 @@ public class StudyGroupService implements CrudService<Long, CreateStudyGroupRequ
     }
 
     @Override
+    @Transactional
     public PageResponse<StudyGroupDto> getAll(int pageNo, int pageSize, String sortBy, String sortDir) {
-        Sort.Direction direction = sortDir.equalsIgnoreCase("desc")
-                ? Sort.Direction.DESC
-                : Sort.Direction.ASC;
-
-        Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by(direction, sortBy));
-
+        Pageable pageable = PageableFactory.of(pageNo, pageSize, sortBy, sortDir);
         return PageResponse.from(
                 studyGroupsRepository.findAll(pageable).map(studyGroupMapper::toDto)
         );

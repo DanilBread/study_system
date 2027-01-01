@@ -1,29 +1,33 @@
 package ru.bread.study_system.service.impl;
 
 import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
 import ru.bread.study_system.dto.request.CreateTeacherRequest;
 import ru.bread.study_system.dto.response.PageResponse;
 import ru.bread.study_system.dto.response.TeacherDto;
+import ru.bread.study_system.exception.TeacherHasCoursesException;
 import ru.bread.study_system.exception.TeacherIdNotFoundException;
 import ru.bread.study_system.mapper.TeacherMapper;
 import ru.bread.study_system.model.Teacher;
+import ru.bread.study_system.repository.CourseRepository;
 import ru.bread.study_system.repository.TeacherRepository;
 import ru.bread.study_system.service.CrudService;
+import ru.bread.study_system.utils.PageableFactory;
 
-
+@Service
 public class TeacherService implements CrudService<Long, CreateTeacherRequest,
         CreateTeacherRequest, TeacherDto> {
 
     private final TeacherRepository teacherRepository;
     private final TeacherMapper teacherMapper;
+    private final CourseRepository courseRepository;
 
-    public TeacherService(TeacherRepository teacherRepository, TeacherMapper teacherMapper) {
+    public TeacherService(TeacherRepository teacherRepository, TeacherMapper teacherMapper,
+                          CourseRepository courseRepository) {
         this.teacherRepository = teacherRepository;
         this.teacherMapper = teacherMapper;
+        this.courseRepository = courseRepository;
     }
 
     @Override
@@ -41,12 +45,7 @@ public class TeacherService implements CrudService<Long, CreateTeacherRequest,
 
     @Override
     public PageResponse<TeacherDto> getAll(int pageNo, int pageSize, String sortBy, String sortDir) {
-        Sort.Direction direction = sortDir.equalsIgnoreCase("desc")
-                ? Sort.Direction.DESC
-                : Sort.Direction.ASC;
-
-        Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by(direction, sortBy));
-
+        Pageable pageable = PageableFactory.of(pageNo, pageSize, sortBy, sortDir);
         return PageResponse.from(
                 teacherRepository.findAll(pageable).map(teacherMapper::toDto)
         );
@@ -67,10 +66,13 @@ public class TeacherService implements CrudService<Long, CreateTeacherRequest,
     @Override
     @Transactional
     public void delete(Long id) {
-        if (!teacherRepository.existsById(id)) {
-            throw new TeacherIdNotFoundException(id);
+        Teacher teacher = teacherRepository.findById(id)
+                .orElseThrow(() -> new TeacherIdNotFoundException(id));
+
+        if (courseRepository.existsByTeacherId(id)) {
+            throw new TeacherHasCoursesException(id);
         }
 
-        teacherRepository.deleteById(id);
+        teacherRepository.delete(teacher);
     }
 }
